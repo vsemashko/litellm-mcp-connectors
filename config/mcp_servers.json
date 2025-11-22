@@ -1,0 +1,443 @@
+{
+  "mcpServers": {
+    "jira": {
+      "name": "Jira MCP Server",
+      "description": "MCP server for Atlassian Jira - issue tracking and project management",
+      "version": "1.0.0",
+      "transport": {
+        "type": "http",
+        "host": "0.0.0.0",
+        "port": 8001,
+        "path": "/mcp"
+      },
+      "capabilities": {
+        "tools": [
+          {
+            "name": "search_issues",
+            "description": "Search Jira issues using JQL",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "jql": {
+                  "type": "string",
+                  "description": "JQL query string"
+                },
+                "max_results": {
+                  "type": "integer",
+                  "default": 50
+                }
+              },
+              "required": ["jql"]
+            }
+          },
+          {
+            "name": "get_issue",
+            "description": "Get details of a specific Jira issue",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "issue_key": {
+                  "type": "string",
+                  "description": "Issue key (e.g., PROJ-123)"
+                }
+              },
+              "required": ["issue_key"]
+            }
+          },
+          {
+            "name": "create_issue",
+            "description": "Create a new Jira issue",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "issue_type": {
+                  "type": "string"
+                }
+              },
+              "required": ["project", "summary", "issue_type"]
+            }
+          },
+          {
+            "name": "update_issue",
+            "description": "Update an existing Jira issue",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "issue_key": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "object"
+                }
+              },
+              "required": ["issue_key", "fields"]
+            }
+          },
+          {
+            "name": "add_comment",
+            "description": "Add a comment to a Jira issue",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "issue_key": {
+                  "type": "string"
+                },
+                "comment": {
+                  "type": "string"
+                }
+              },
+              "required": ["issue_key", "comment"]
+            }
+          }
+        ],
+        "resources": [
+          {
+            "name": "projects",
+            "description": "List of accessible Jira projects",
+            "mimeType": "application/json"
+          },
+          {
+            "name": "issue_types",
+            "description": "Available issue types",
+            "mimeType": "application/json"
+          }
+        ]
+      },
+      "auth": {
+        "type": "oauth2",
+        "tokenUrl": "https://auth.atlassian.com/oauth/token",
+        "scopes": ["read:jira-work", "write:jira-work"]
+      }
+    },
+    "notion": {
+      "name": "Notion MCP Server",
+      "description": "MCP server for Notion - knowledge base and documentation",
+      "version": "1.0.0",
+      "transport": {
+        "type": "http",
+        "host": "0.0.0.0",
+        "port": 8002,
+        "path": "/mcp"
+      },
+      "capabilities": {
+        "tools": [
+          {
+            "name": "search_pages",
+            "description": "Search Notion pages",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "description": "Search query"
+                },
+                "filter": {
+                  "type": "object",
+                  "description": "Optional filter object"
+                }
+              },
+              "required": ["query"]
+            }
+          },
+          {
+            "name": "get_page",
+            "description": "Retrieve a Notion page by ID",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "page_id": {
+                  "type": "string"
+                }
+              },
+              "required": ["page_id"]
+            }
+          },
+          {
+            "name": "create_page",
+            "description": "Create a new Notion page",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "parent_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "array"
+                }
+              },
+              "required": ["parent_id", "title"]
+            }
+          },
+          {
+            "name": "query_database",
+            "description": "Query a Notion database",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "database_id": {
+                  "type": "string"
+                },
+                "filter": {
+                  "type": "object"
+                }
+              },
+              "required": ["database_id"]
+            }
+          }
+        ],
+        "resources": [
+          {
+            "name": "databases",
+            "description": "List of accessible Notion databases",
+            "mimeType": "application/json"
+          }
+        ]
+      },
+      "auth": {
+        "type": "oauth2",
+        "tokenUrl": "https://api.notion.com/v1/oauth/token",
+        "scopes": ["read", "write"]
+      }
+    },
+    "gitlab": {
+      "name": "GitLab MCP Server",
+      "description": "MCP server for GitLab - repository and CI/CD management",
+      "version": "1.0.0",
+      "transport": {
+        "type": "http",
+        "host": "0.0.0.0",
+        "port": 8003,
+        "path": "/mcp"
+      },
+      "capabilities": {
+        "tools": [
+          {
+            "name": "list_projects",
+            "description": "List accessible GitLab projects",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "search": {
+                  "type": "string"
+                },
+                "visibility": {
+                  "type": "string",
+                  "enum": ["public", "private", "internal"]
+                }
+              }
+            }
+          },
+          {
+            "name": "get_project",
+            "description": "Get GitLab project details",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project_id": {
+                  "type": "string"
+                }
+              },
+              "required": ["project_id"]
+            }
+          },
+          {
+            "name": "search_code",
+            "description": "Search code across repositories",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "project_id": {
+                  "type": "string"
+                }
+              },
+              "required": ["query"]
+            }
+          },
+          {
+            "name": "create_issue",
+            "description": "Create a GitLab issue",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": ["project_id", "title"]
+            }
+          },
+          {
+            "name": "list_merge_requests",
+            "description": "List merge requests for a project",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project_id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["opened", "closed", "merged"]
+                }
+              },
+              "required": ["project_id"]
+            }
+          },
+          {
+            "name": "get_pipeline",
+            "description": "Get CI/CD pipeline status",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project_id": {
+                  "type": "string"
+                },
+                "pipeline_id": {
+                  "type": "string"
+                }
+              },
+              "required": ["project_id", "pipeline_id"]
+            }
+          }
+        ],
+        "resources": [
+          {
+            "name": "repositories",
+            "description": "Repository file structure",
+            "mimeType": "application/json"
+          }
+        ]
+      },
+      "auth": {
+        "type": "oauth2",
+        "tokenUrl": "https://gitlab.com/oauth/token",
+        "scopes": ["api", "read_repository", "write_repository"]
+      }
+    },
+    "slack": {
+      "name": "Slack MCP Server",
+      "description": "MCP server for Slack - team communication and messaging",
+      "version": "1.0.0",
+      "transport": {
+        "type": "http",
+        "host": "0.0.0.0",
+        "port": 8004,
+        "path": "/mcp"
+      },
+      "capabilities": {
+        "tools": [
+          {
+            "name": "list_channels",
+            "description": "List Slack channels",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "types": {
+                  "type": "string",
+                  "description": "Comma-separated channel types (public_channel, private_channel)"
+                }
+              }
+            }
+          },
+          {
+            "name": "send_message",
+            "description": "Send a message to a Slack channel",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": ["channel", "text"]
+            }
+          },
+          {
+            "name": "get_channel_history",
+            "description": "Retrieve message history from a channel",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "default": 100
+                }
+              },
+              "required": ["channel"]
+            }
+          },
+          {
+            "name": "search_messages",
+            "description": "Search messages across workspace",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": ["query"]
+            }
+          },
+          {
+            "name": "get_user_info",
+            "description": "Get information about a Slack user",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string"
+                }
+              },
+              "required": ["user_id"]
+            }
+          }
+        ],
+        "resources": [
+          {
+            "name": "channels",
+            "description": "List of accessible Slack channels",
+            "mimeType": "application/json"
+          },
+          {
+            "name": "users",
+            "description": "Workspace user directory",
+            "mimeType": "application/json"
+          }
+        ]
+      },
+      "auth": {
+        "type": "oauth2",
+        "tokenUrl": "https://slack.com/api/oauth.v2.access",
+        "scopes": ["channels:read", "channels:write", "chat:write", "users:read", "search:read"]
+      }
+    }
+  }
+}

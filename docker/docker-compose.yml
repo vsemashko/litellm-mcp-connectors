@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # LiteLLM Proxy Server
+  litellm-proxy:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: litellm-proxy
+    ports:
+      - "4000:4000"
+    volumes:
+      - ../config/litellm_config.yaml:/app/config.yaml
+    environment:
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    networks:
+      - mcp-network
+    restart: unless-stopped
+
+  # Jira MCP Server
+  jira-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.connector
+      args:
+        CONNECTOR_NAME: jira
+    container_name: jira-mcp
+    ports:
+      - "8001:8001"
+    environment:
+      - JIRA_URL=${JIRA_URL}
+      - JIRA_OAUTH_CLIENT_ID=${JIRA_OAUTH_CLIENT_ID}
+      - JIRA_OAUTH_CLIENT_SECRET=${JIRA_OAUTH_CLIENT_SECRET}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: ["uvicorn", "connectors.jira.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    networks:
+      - mcp-network
+    restart: unless-stopped
+
+  # Notion MCP Server
+  notion-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.connector
+      args:
+        CONNECTOR_NAME: notion
+    container_name: notion-mcp
+    ports:
+      - "8002:8002"
+    environment:
+      - NOTION_OAUTH_CLIENT_ID=${NOTION_OAUTH_CLIENT_ID}
+      - NOTION_OAUTH_CLIENT_SECRET=${NOTION_OAUTH_CLIENT_SECRET}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: ["uvicorn", "connectors.notion.server:app", "--host", "0.0.0.0", "--port", "8002"]
+    networks:
+      - mcp-network
+    restart: unless-stopped
+
+  # GitLab MCP Server
+  gitlab-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.connector
+      args:
+        CONNECTOR_NAME: gitlab
+    container_name: gitlab-mcp
+    ports:
+      - "8003:8003"
+    environment:
+      - GITLAB_URL=${GITLAB_URL:-https://gitlab.com}
+      - GITLAB_OAUTH_CLIENT_ID=${GITLAB_OAUTH_CLIENT_ID}
+      - GITLAB_OAUTH_CLIENT_SECRET=${GITLAB_OAUTH_CLIENT_SECRET}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: ["uvicorn", "connectors.gitlab.server:app", "--host", "0.0.0.0", "--port", "8003"]
+    networks:
+      - mcp-network
+    restart: unless-stopped
+
+  # Slack MCP Server
+  slack-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.connector
+      args:
+        CONNECTOR_NAME: slack
+    container_name: slack-mcp
+    ports:
+      - "8004:8004"
+    environment:
+      - SLACK_OAUTH_CLIENT_ID=${SLACK_OAUTH_CLIENT_ID}
+      - SLACK_OAUTH_CLIENT_SECRET=${SLACK_OAUTH_CLIENT_SECRET}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: ["uvicorn", "connectors.slack.server:app", "--host", "0.0.0.0", "--port", "8004"]
+    networks:
+      - mcp-network
+    restart: unless-stopped
+
+networks:
+  mcp-network:
+    driver: bridge
